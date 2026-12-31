@@ -78,7 +78,7 @@
 
         <!-- Filter Panel -->
         <div class="card-bg p-4 rounded-xl space-y-4 hover:border-gray-600 transition-colors duration-300">
-            <!-- Baris 1: Filter Wilayah, Periode & Reset -->
+            <!-- Baris 1: Wilayah, Periode Tahun, Periode Bulan -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-400 mb-1 transition-colors">SBU / REGIONAL</label>
@@ -93,17 +93,20 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-400 mb-1">PERIODE BULAN</label>
-                    <select id="filterPeriode" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="updateDashboard()">
-                        <option value="ALL">Semua Periode</option>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">PERIODE TAHUN</label>
+                    <select id="filterTahun" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="onTahunChange()">
+                        <option value="ALL">Semua Tahun</option>
                     </select>
                 </div>
-                <div class="flex items-end">
-                    <button onclick="resetFilters()" class="w-full bg-gray-700 hover:bg-gray-600 active:scale-95 text-white font-medium text-sm py-2 px-4 rounded-lg transition-all duration-200">Reset Filter</button>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">PERIODE BULAN</label>
+                    <select id="filterBulan" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="updateDashboard()">
+                        <option value="ALL">Semua Bulan</option>
+                    </select>
                 </div>
             </div>
 
-            <!-- Baris 2: Filter Type Pencapaian (tepat di bawah SBU / REGIONAL) -->
+            <!-- Baris 2: Type Pencapaian (di bawah SBU / REGIONAL) & Reset Filter -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-3 border-t border-gray-800/80 items-end">
                 <div>
                     <label class="block text-xs font-semibold text-gray-400 mb-1">TYPE PENCAPAIAN</label>
@@ -114,11 +117,8 @@
                         <option value="WINBACK">Winback</option>
                     </select>
                 </div>
-                <div class="md:col-span-3 flex items-center">
-                    <div id="typeFilterNote" class="w-full md:w-auto inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-900/20 border border-blue-800/40 text-blue-300 text-xs transition-all duration-300">
-                        <span id="typeFilterDot" class="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0"></span>
-                        <span id="typeFilterNoteText">Menampilkan gabungan Telecollection, Retention, dan Winback beserta % target.</span>
-                    </div>
+                <div class="flex items-end md:col-start-4">
+                    <button onclick="resetFilters()" class="w-full bg-gray-700 hover:bg-gray-600 active:scale-95 text-white font-medium text-sm py-2 px-4 rounded-lg transition-all duration-200">Reset Filter</button>
                 </div>
             </div>
         </div>
@@ -232,6 +232,8 @@
             "KALIMANTAN": "KAL", "SULAWESI & INDONESIA TIMUR": "SIBT", "JAWA BAGIAN BARAT": "JBB", "JAKARTA & BANTEN": "JKB"
         };
 
+        const namaBulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
         function getSBUName(fullName) {
             if (!fullName) return "";
             let clean = fullName.trim().toUpperCase();
@@ -245,6 +247,25 @@
                 "WINBACK": "Winback"
             };
             return names[String(type || "").toUpperCase()] || type;
+        }
+
+        function formatNamaBulan(yyyymm) {
+            let [y, m] = String(yyyymm).split('-');
+            let idx = parseInt(m, 10) - 1;
+            return namaBulanList[idx] ? `${namaBulanList[idx]} ${y}` : yyyymm;
+        }
+
+        function formatNamaBulanOnly(mm) {
+            let idx = parseInt(mm, 10) - 1;
+            return namaBulanList[idx] || mm;
+        }
+
+        function matchPeriodeRow(tglStr, targetTahun, targetBulan) {
+            let tgl = String(tglStr || '');
+            if (!tgl) return false;
+            let matchTahun = (targetTahun === "ALL" || tgl.startsWith(targetTahun));
+            let matchBulan = (targetBulan === "ALL" || tgl.substring(5, 7) === targetBulan);
+            return matchTahun && matchBulan;
         }
 
         let rawData = [];
@@ -307,7 +328,8 @@
                     
                     let selSBU = document.getElementById("filterSBU") ? document.getElementById("filterSBU").value : "ALL";
                     let selKP = document.getElementById("filterKP") ? document.getElementById("filterKP").value : "ALL";
-                    let selPeriode = document.getElementById("filterPeriode") ? document.getElementById("filterPeriode").value : "ALL";
+                    let selTahun = document.getElementById("filterTahun") ? document.getElementById("filterTahun").value : "ALL";
+                    let selBulan = document.getElementById("filterBulan") ? document.getElementById("filterBulan").value : "ALL";
                     let selType = document.getElementById("filterType") ? document.getElementById("filterType").value : "ALL";
                     
                     initFilters();
@@ -317,10 +339,11 @@
                         document.getElementById("filterSBU").value = validSBUs.includes(selSBU) ? selSBU : "ALL";
                     }
                     updateKPFilterOptions(selKP);
-                    if (document.getElementById("filterPeriode")) {
-                        let validPeriodes = [...document.getElementById("filterPeriode").options].map(o => o.value);
-                        document.getElementById("filterPeriode").value = validPeriodes.includes(selPeriode) ? selPeriode : "ALL";
+                    if (document.getElementById("filterTahun")) {
+                        let validTahuns = [...document.getElementById("filterTahun").options].map(o => o.value);
+                        document.getElementById("filterTahun").value = validTahuns.includes(selTahun) ? selTahun : "ALL";
                     }
+                    updateBulanFilterOptions(selBulan);
                     if (document.getElementById("filterType")) {
                         let validTypes = [...document.getElementById("filterType").options].map(o => o.value);
                         document.getElementById("filterType").value = validTypes.includes(selType) ? selType : "ALL";
@@ -406,14 +429,21 @@
             
             if(periodes.length > 0) latestMonth = periodes[0];
 
+            let tahuns = [...new Set(rawData.map(d => {
+                let tgl = String(d.TanggalBayar || '');
+                return tgl.length >= 4 ? tgl.substring(0, 4) : null;
+            }))].filter(y => y && /^\d{4}$/.test(y)).sort().reverse();
+
             populateSBUSelect(sbus);
             updateKPFilterOptions();
-            
-            let selectPeriode = document.getElementById("filterPeriode");
-            selectPeriode.innerHTML = `<option value="ALL">Semua Periode</option>`;
-            periodes.forEach(p => {
-                selectPeriode.innerHTML += `<option value="${p}">${formatNamaBulan(p)}</option>`;
+
+            let selectTahun = document.getElementById("filterTahun");
+            selectTahun.innerHTML = `<option value="ALL">Semua Tahun</option>`;
+            tahuns.forEach(t => {
+                selectTahun.innerHTML += `<option value="${t}">${t}</option>`;
             });
+
+            updateBulanFilterOptions();
         }
 
         function populateSBUSelect(items) {
@@ -437,6 +467,29 @@
 
             if (kps.includes(currentSelectedKP)) { kpSelect.value = currentSelectedKP; } 
             else { kpSelect.value = "ALL"; }
+        }
+
+        function updateBulanFilterOptions(preferredBulan = null) {
+            let selTahun = document.getElementById("filterTahun").value;
+            let bulanSelect = document.getElementById("filterBulan");
+            let currentSelectedBulan = (preferredBulan !== null) ? preferredBulan : bulanSelect.value;
+
+            let relevantData = (selTahun === "ALL")
+                ? rawData
+                : rawData.filter(d => String(d.TanggalBayar || '').startsWith(selTahun));
+
+            let bulans = [...new Set(relevantData.map(d => {
+                let tgl = String(d.TanggalBayar || '');
+                return tgl.length >= 7 ? tgl.substring(5, 7) : null;
+            }))].filter(m => m && /^\d{2}$/.test(m)).sort();
+
+            bulanSelect.innerHTML = `<option value="ALL">Semua Bulan</option>`;
+            bulans.forEach(m => {
+                bulanSelect.innerHTML += `<option value="${m}">${formatNamaBulanOnly(m)}</option>`;
+            });
+
+            if (bulans.includes(currentSelectedBulan)) { bulanSelect.value = currentSelectedBulan; }
+            else { bulanSelect.value = "ALL"; }
         }
 
         function onSBUChange() {
@@ -463,28 +516,26 @@
             updateDashboard();
         }
 
-        function formatNamaBulan(yyyymm) {
-            let [y, m] = yyyymm.split('-');
-            const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-            let idx = parseInt(m, 10) - 1;
-            return namaBulan[idx] ? `${namaBulan[idx]} ${y}` : yyyymm;
+        function onTahunChange() {
+            updateBulanFilterOptions();
+            updateDashboard();
         }
 
         function resetFilters() {
             document.getElementById("filterSBU").value = "ALL";
             document.getElementById("filterKP").value = "ALL";
             updateKPFilterOptions("ALL");
-            document.getElementById("filterPeriode").value = "ALL";
+            document.getElementById("filterTahun").value = "ALL";
+            updateBulanFilterOptions("ALL");
             document.getElementById("filterType").value = "ALL";
             updateDashboard();
         }
 
-        function getProcessedDailyData(targetSBU, targetKP, targetPeriode, targetType) {
+        function getProcessedDailyData(targetSBU, targetKP, targetTahun, targetBulan, targetType) {
             let baseFiltered = rawData.filter(d => {
-                let tgl = String(d.TanggalBayar || '');
                 return (targetSBU === "ALL" || d.SBU === targetSBU)
                     && (targetKP === "ALL" || d.KP === targetKP)
-                    && (targetPeriode === "ALL" || tgl.startsWith(targetPeriode))
+                    && matchPeriodeRow(d.TanggalBayar, targetTahun, targetBulan)
                     && (targetType === "ALL" || d.Type === targetType);
             });
 
@@ -546,11 +597,10 @@
             return { dailyTotals, latestValues };
         }
 
-        function getSBUBreakdown(targetSBU, targetPeriode, targetType) {
+        function getSBUBreakdown(targetSBU, targetTahun, targetBulan, targetType) {
             let baseFiltered = rawData.filter(d => {
-                let tgl = String(d.TanggalBayar || '');
                 return (targetSBU === "ALL" || d.SBU === targetSBU)
-                    && (targetPeriode === "ALL" || tgl.startsWith(targetPeriode))
+                    && matchPeriodeRow(d.TanggalBayar, targetTahun, targetBulan)
                     && (targetType === "ALL" || d.Type === targetType);
             });
 
@@ -605,43 +655,33 @@
         function updateDashboard() {
             let selSBU = document.getElementById("filterSBU").value;
             let selKP = document.getElementById("filterKP").value;
-            let selPeriode = document.getElementById("filterPeriode").value;
+            let selTahun = document.getElementById("filterTahun").value;
+            let selBulan = document.getElementById("filterBulan").value;
             let selType = document.getElementById("filterType").value;
 
             let isAllType = (selType === "ALL");
             let typeLabel = isAllType ? "" : formatTypeName(selType);
-            let showTarget = isAllType && (currentTab !== 'recurring');
-            let showTargetLine = showTarget && (selPeriode === "ALL");
-
-            // Update catatan status filter Type
-            let noteEl = document.getElementById("typeFilterNote");
-            let dotEl = document.getElementById("typeFilterDot");
-            let noteTextEl = document.getElementById("typeFilterNoteText");
-            if (isAllType) {
-                noteEl.className = "w-full md:w-auto inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-900/20 border border-blue-800/40 text-blue-300 text-xs transition-all duration-300";
-                dotEl.className = "w-2 h-2 rounded-full bg-blue-400 flex-shrink-0";
-                noteTextEl.innerText = (currentTab === 'recurring')
-                    ? "Menampilkan gabungan Recurring Telecollection, Retention, dan Winback."
-                    : "Menampilkan gabungan Telecollection, Retention, dan Winback beserta % target.";
-            } else {
-                noteEl.className = "w-full md:w-auto inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-900/20 border border-emerald-800/40 text-emerald-300 text-xs transition-all duration-300";
-                dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0";
-                noteTextEl.innerText = `Mode khusus ${typeLabel} — garis & persentase target disembunyikan.`;
-            }
 
             filteredData = rawData.filter(d => {
-                let tgl = String(d.TanggalBayar || '');
-                let matchPeriode = (selPeriode === "ALL" || tgl.startsWith(selPeriode));
                 let matchType = isAllType || (d.Type === selType);
-                return (selSBU === "ALL" || d.SBU === selSBU) && (selKP === "ALL" || d.KP === selKP) && matchPeriode && matchType;
+                return (selSBU === "ALL" || d.SBU === selSBU)
+                    && (selKP === "ALL" || d.KP === selKP)
+                    && matchPeriodeRow(d.TanggalBayar, selTahun, selBulan)
+                    && matchType;
             });
+
+            let uniqueYearsInFiltered = [...new Set(filteredData.map(d => String(d.TanggalBayar || '').substring(0, 4)))].filter(y => /^\d{4}$/.test(y)).sort();
+            let isMonthlyMode = (selBulan === "ALL") || (selTahun === "ALL" && uniqueYearsInFiltered.length > 1);
+
+            let showTarget = isAllType && (currentTab !== 'recurring');
+            let showTargetLine = showTarget && isMonthlyMode;
 
             const emptyState = document.getElementById("emptyStateWarning");
             if (filteredData.length === 0) emptyState.classList.remove('hidden');
             else emptyState.classList.add('hidden');
 
             let totalFollowup = filteredData.length;
-            let processed = getProcessedDailyData(selSBU, selKP, selPeriode, selType);
+            let processed = getProcessedDailyData(selSBU, selKP, selTahun, selBulan, selType);
             
             let totalRev = 0; let totalTrx = 0;
             
@@ -664,14 +704,13 @@
                     let sbuRecords = tData.filter(d => d.SBU === sbu);
                     if (currentTab === 'akumulasi') {
                         let maxDate = sbuRecords.reduce((max, obj) => {
-                            if (selPeriode !== "ALL" && !String(obj.TanggalBayar).startsWith(selPeriode)) return max;
+                            if (!matchPeriodeRow(obj.TanggalBayar, selTahun, selBulan)) return max;
                             return obj.TanggalBayar > max ? obj.TanggalBayar : max;
                         }, '2000-01-01');
                         let record = sbuRecords.find(d => d.TanggalBayar === maxDate);
                         if(record) { grandTgtRev += Number(record.Target_Rev_Akumulasi) || 0; grandTgtTrx += Number(record.Target_Trx_Akumulasi) || 0; }
                     } else if (currentTab === 'standalone') {
-                        let recordsToSum = sbuRecords;
-                        if (selPeriode !== "ALL") recordsToSum = sbuRecords.filter(d => String(d.TanggalBayar).startsWith(selPeriode));
+                        let recordsToSum = sbuRecords.filter(d => matchPeriodeRow(d.TanggalBayar, selTahun, selBulan));
                         let uniqueMonths = [...new Set(recordsToSum.map(d => String(d.TanggalBayar).substring(0,7)))];
                         uniqueMonths.forEach(m => {
                             let record = recordsToSum.find(d => String(d.TanggalBayar).startsWith(m));
@@ -714,7 +753,22 @@
             animateValue("metricRevAcc", 0, totalRev, duration, (val) => formatRupiah(val));
             animateValue("metricTrx", 0, totalTrx, duration, (val) => val.toLocaleString('id-ID'));
 
-            let modeText = (selPeriode === "ALL") ? "Mode: Bulanan (Aggregasi per Bulan)" : `Mode: Harian (${formatNamaBulan(selPeriode)})`;
+            let modeText = "";
+            if (selTahun === "ALL" && selBulan === "ALL") {
+                modeText = "Mode: Bulanan (Aggregasi per Bulan)";
+            } else if (selTahun !== "ALL" && selBulan === "ALL") {
+                modeText = `Mode: Bulanan (${selTahun})`;
+            } else if (selTahun !== "ALL" && selBulan !== "ALL") {
+                modeText = `Mode: Harian (${formatNamaBulanOnly(selBulan)} ${selTahun})`;
+            } else {
+                if (uniqueYearsInFiltered.length > 1) {
+                    modeText = `Mode: Bulanan (${formatNamaBulanOnly(selBulan)} - Semua Tahun)`;
+                } else if (uniqueYearsInFiltered.length === 1) {
+                    modeText = `Mode: Harian (${formatNamaBulanOnly(selBulan)} ${uniqueYearsInFiltered[0]})`;
+                } else {
+                    modeText = `Mode: Harian (${formatNamaBulanOnly(selBulan)})`;
+                }
+            }
             document.getElementById("chartModeLabel").innerText = modeText;
             document.getElementById("chartModeLabelSA").innerText = modeText;
             document.getElementById("chartModeLabelRec").innerText = modeText;
@@ -723,7 +777,7 @@
             let addPctTextLine = showTargetLine ? " & % Pencapaian" : "";
             document.getElementById("titleChartAcc").innerText = "📈 Trajektori Pertumbuhan Kumulatif" + addPctTextLine + titleTypeSuffix;
             document.getElementById("titleChartSA").innerText = "📈 Tren Stand-Alone" + addPctTextLine + titleTypeSuffix;
-            document.getElementById("titleChartRec").innerText = (selPeriode === "ALL" ? "📈 Tren Bulanan Recurring" : "📈 Tren Harian Recurring") + titleTypeSuffix;
+            document.getElementById("titleChartRec").innerText = (isMonthlyMode ? "📈 Tren Bulanan Recurring" : "📈 Tren Harian Recurring") + titleTypeSuffix;
 
             let isRegionView = (selSBU !== "ALL");
             let regionShort = isRegionView ? getSBUName(selSBU) : "";
@@ -742,7 +796,7 @@
             document.getElementById("badgeChartSBU").innerText = isAllType ? "Standalone" : `Standalone • ${typeLabel}`;
             document.getElementById("badgeChartSBURec").innerText = isAllType ? "Recurring" : `Recurring • ${typeLabel}`;
 
-            renderCharts(selPeriode, processed.dailyTotals, showTargetLine, showTarget, selType);
+            renderCharts(selTahun, selBulan, isMonthlyMode, processed.dailyTotals, showTargetLine, showTarget, selType);
         }
 
         function formatRupiah(angka) {
@@ -764,7 +818,7 @@
         // ==========================================
         // Rendering Chart Utama
         // ==========================================
-        function renderCharts(selPeriode, dailyTotals, showTargetLine, showTarget, selType) {
+        function renderCharts(selTahun, selBulan, isMonthlyMode, dailyTotals, showTargetLine, showTarget, selType) {
             let selSBU = document.getElementById("filterSBU").value;
             let selKP = document.getElementById("filterKP").value;
             let effectiveSBU = selSBU;
@@ -779,7 +833,7 @@
             let keys = Object.keys(dailyTotals).sort();
             let labelsFormatted = []; let chartVals = []; let chartPcts = []; 
 
-            if (selPeriode === "ALL") {
+            if (isMonthlyMode) {
                 let monthlyData = {};
                 keys.forEach(dateStr => {
                     let mStr = dateStr.substring(0,7);
@@ -830,7 +884,7 @@
             else if (currentTab === 'recurring') lineLabel = (isRev ? 'Revenue Recurring' : 'Transaksi Recurring') + typeLabel;
 
             // Tampilkan label nilai bulanan di atas titik saat memilih 1 type spesifik
-            let showLineLabels = (!isAllType) && (selPeriode === "ALL");
+            let showLineLabels = (!isAllType) && isMonthlyMode;
             let maxLineVal = chartVals.length ? Math.max(...chartVals) : 0;
 
             let datasets = [{
@@ -895,7 +949,7 @@
                 chartRec = new Chart(document.getElementById('chartRecurring').getContext('2d'), { type: 'line', data: { labels: labelsFormatted, datasets: datasets }, options: dualAxisOptions });
             }
 
-            let sbuBreakdown = getSBUBreakdown(effectiveSBU, selPeriode, selType);
+            let sbuBreakdown = getSBUBreakdown(effectiveSBU, selTahun, selBulan, selType);
             let sortedItems = Object.keys(sbuBreakdown)
                 .map(k => ({ key: k, val: sbuBreakdown[k].val, tgt: sbuBreakdown[k].tgt, full: sbuBreakdown[k].full }))
                 .sort((a, b) => a.val - b.val); 
