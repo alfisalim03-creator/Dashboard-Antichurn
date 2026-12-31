@@ -77,27 +77,49 @@
         </div>
 
         <!-- Filter Panel -->
-        <div class="card-bg p-4 rounded-xl grid grid-cols-1 md:grid-cols-4 gap-4 hover:border-gray-600 transition-colors duration-300">
-            <div>
-                <label class="block text-xs font-semibold text-gray-400 mb-1 transition-colors">SBU / REGIONAL</label>
-                <select id="filterSBU" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="onSBUChange()">
-                    <option value="ALL">Semua SBU</option>
-                </select>
+        <div class="card-bg p-4 rounded-xl space-y-4 hover:border-gray-600 transition-colors duration-300">
+            <!-- Baris 1: Filter Wilayah, Periode & Reset -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1 transition-colors">SBU / REGIONAL</label>
+                    <select id="filterSBU" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="onSBUChange()">
+                        <option value="ALL">Semua SBU</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">KANTOR PERWAKILAN (KP)</label>
+                    <select id="filterKP" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="onKPChange()">
+                        <option value="ALL">Semua KP</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">PERIODE BULAN</label>
+                    <select id="filterPeriode" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="updateDashboard()">
+                        <option value="ALL">Semua Periode</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button onclick="resetFilters()" class="w-full bg-gray-700 hover:bg-gray-600 active:scale-95 text-white font-medium text-sm py-2 px-4 rounded-lg transition-all duration-200">Reset Filter</button>
+                </div>
             </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-400 mb-1">KANTOR PERWAKILAN (KP)</label>
-                <select id="filterKP" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="updateDashboard()">
-                    <option value="ALL">Semua KP</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-gray-400 mb-1">PERIODE BULAN</label>
-                <select id="filterPeriode" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="updateDashboard()">
-                    <option value="ALL">Semua Periode</option>
-                </select>
-            </div>
-            <div class="flex items-end">
-                <button onclick="resetFilters()" class="w-full bg-gray-700 hover:bg-gray-600 active:scale-95 text-white font-medium text-sm py-2 px-4 rounded-lg transition-all duration-200">Reset Filter</button>
+
+            <!-- Baris 2: Filter Type Pencapaian (tepat di bawah SBU / REGIONAL) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-3 border-t border-gray-800/80 items-end">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">TYPE PENCAPAIAN</label>
+                    <select id="filterType" class="w-full bg-[#0e1117] border border-gray-700 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-blue-500 transition-all cursor-pointer" onchange="updateDashboard()">
+                        <option value="ALL">Semua Type</option>
+                        <option value="TELECOLLECTION">Telecollection</option>
+                        <option value="RETENTION">Retention</option>
+                        <option value="WINBACK">Winback</option>
+                    </select>
+                </div>
+                <div class="md:col-span-3 flex items-center">
+                    <div id="typeFilterNote" class="w-full md:w-auto inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-900/20 border border-blue-800/40 text-blue-300 text-xs transition-all duration-300">
+                        <span id="typeFilterDot" class="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0"></span>
+                        <span id="typeFilterNoteText">Menampilkan gabungan Telecollection, Retention, dan Winback beserta % target.</span>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -106,7 +128,7 @@
             <svg class="w-7 h-7 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
             <div>
                 <p class="font-semibold text-sm">Tidak Ada Data Transaksi</p>
-                <p class="text-xs mt-1 opacity-80">Kombinasi filter yang Anda pilih belum memiliki rekam transaksi. Silakan sesuaikan kembali periode atau wilayah kerja.</p>
+                <p class="text-xs mt-1 opacity-80">Kombinasi filter yang Anda pilih belum memiliki rekam transaksi. Silakan sesuaikan kembali periode, wilayah kerja, atau type pencapaian.</p>
             </div>
         </div>
 
@@ -131,7 +153,7 @@
         <!-- SECTION: AKUMULASI -->
         <div id="section-akumulasi" class="space-y-6 fade-in-up">
             <div class="card-bg p-5 rounded-xl border-t-4 border-t-blue-600">
-                <div class="flex justify-between items-center mb-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                     <h3 id="titleChartAcc" class="text-sm font-semibold text-gray-300 transition-all duration-300">📈 Trajektori Pertumbuhan Kumulatif</h3>
                     <span id="chartModeLabel" class="text-xs bg-blue-900/40 text-blue-300 px-3 py-1 rounded-full border border-blue-700/50 transition-all duration-300">Mode: Bulanan</span>
                 </div>
@@ -141,9 +163,9 @@
             </div>
 
             <div class="card-bg p-5 rounded-xl">
-                <div class="flex justify-between items-center mb-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                     <h3 id="titleChartSBUAcc" class="text-sm font-semibold text-gray-300">Kontribusi Akumulasi per SBU</h3>
-                    <span class="text-xs bg-green-900/40 text-green-300 px-3 py-1 rounded-full border border-green-700/50">Akumulasi</span>
+                    <span id="badgeChartSBUAcc" class="text-xs bg-green-900/40 text-green-300 px-3 py-1 rounded-full border border-green-700/50">Akumulasi</span>
                 </div>
                 <div class="relative h-72">
                     <canvas id="chartSBUAcc"></canvas>
@@ -154,16 +176,19 @@
         <!-- SECTION: STANDALONE -->
         <div id="section-standalone" class="space-y-6 hidden">
             <div class="card-bg p-5 rounded-xl border-t-4 border-t-blue-600">
-                <h3 id="titleChartSA" class="text-sm font-semibold text-gray-300 mb-4 transition-all duration-300">📈 Tren Harian Stand-Alone</h3>
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                    <h3 id="titleChartSA" class="text-sm font-semibold text-gray-300 transition-all duration-300">📈 Tren Stand-Alone</h3>
+                    <span id="chartModeLabelSA" class="text-xs bg-blue-900/40 text-blue-300 px-3 py-1 rounded-full border border-blue-700/50 transition-all duration-300">Mode: Bulanan</span>
+                </div>
                 <div class="relative h-72">
                     <canvas id="chartStandalone"></canvas>
                 </div>
             </div>
 
             <div class="card-bg p-5 rounded-xl">
-                <div class="flex justify-between items-center mb-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                     <h3 id="titleChartSBU" class="text-sm font-semibold text-gray-300">Kontribusi Standalone per SBU</h3>
-                    <span class="text-xs bg-blue-900/40 text-blue-300 px-3 py-1 rounded-full border border-blue-700/50">Standalone</span>
+                    <span id="badgeChartSBU" class="text-xs bg-blue-900/40 text-blue-300 px-3 py-1 rounded-full border border-blue-700/50">Standalone</span>
                 </div>
                 <div class="relative h-72">
                     <canvas id="chartSBU"></canvas>
@@ -174,16 +199,19 @@
         <!-- SECTION: RECURRING -->
         <div id="section-recurring" class="space-y-6 hidden">
             <div class="card-bg p-5 rounded-xl border-t-4 border-t-blue-600">
-                <h3 id="titleChartRec" class="text-sm font-semibold text-gray-300 mb-4">📈 Tren Harian Recurring</h3>
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                    <h3 id="titleChartRec" class="text-sm font-semibold text-gray-300 transition-all duration-300">📈 Tren Recurring</h3>
+                    <span id="chartModeLabelRec" class="text-xs bg-blue-900/40 text-blue-300 px-3 py-1 rounded-full border border-blue-700/50 transition-all duration-300">Mode: Bulanan</span>
+                </div>
                 <div class="relative h-72">
                     <canvas id="chartRecurring"></canvas>
                 </div>
             </div>
 
             <div class="card-bg p-5 rounded-xl">
-                <div class="flex justify-between items-center mb-4">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                     <h3 id="titleChartSBURec" class="text-sm font-semibold text-gray-300">Kontribusi Recurring per SBU</h3>
-                    <span class="text-xs bg-purple-900/40 text-purple-300 px-3 py-1 rounded-full border border-purple-700/50">Recurring</span>
+                    <span id="badgeChartSBURec" class="text-xs bg-purple-900/40 text-purple-300 px-3 py-1 rounded-full border border-purple-700/50">Recurring</span>
                 </div>
                 <div class="relative h-72">
                     <canvas id="chartSBURec"></canvas>
@@ -208,6 +236,15 @@
             if (!fullName) return "";
             let clean = fullName.trim().toUpperCase();
             return sbuMapping[clean] || fullName;
+        }
+
+        function formatTypeName(type) {
+            const names = {
+                "TELECOLLECTION": "Telecollection",
+                "RETENTION": "Retention",
+                "WINBACK": "Winback"
+            };
+            return names[String(type || "").toUpperCase()] || type;
         }
 
         let rawData = [];
@@ -259,18 +296,35 @@
                 header: true,
                 dynamicTyping: true,
                 complete: function(results) {
-                    rawData = results.data.filter(row => row.TanggalBayar && row.SBU);
+                    rawData = results.data
+                        .filter(row => row.TanggalBayar && row.SBU)
+                        .map(row => ({
+                            ...row,
+                            SBU: String(row.SBU).trim(),
+                            KP: (row.KP !== undefined && row.KP !== null) ? String(row.KP).trim() : "",
+                            Type: (row.Type !== undefined && row.Type !== null) ? String(row.Type).trim().toUpperCase() : ""
+                        }));
                     
                     let selSBU = document.getElementById("filterSBU") ? document.getElementById("filterSBU").value : "ALL";
                     let selKP = document.getElementById("filterKP") ? document.getElementById("filterKP").value : "ALL";
                     let selPeriode = document.getElementById("filterPeriode") ? document.getElementById("filterPeriode").value : "ALL";
+                    let selType = document.getElementById("filterType") ? document.getElementById("filterType").value : "ALL";
                     
                     initFilters();
                     
-                    if(document.getElementById("filterSBU")) document.getElementById("filterSBU").value = selSBU;
-                    updateKPFilterOptions();
-                    if(document.getElementById("filterKP")) document.getElementById("filterKP").value = selKP;
-                    if(document.getElementById("filterPeriode")) document.getElementById("filterPeriode").value = selPeriode;
+                    if (document.getElementById("filterSBU")) {
+                        let validSBUs = [...document.getElementById("filterSBU").options].map(o => o.value);
+                        document.getElementById("filterSBU").value = validSBUs.includes(selSBU) ? selSBU : "ALL";
+                    }
+                    updateKPFilterOptions(selKP);
+                    if (document.getElementById("filterPeriode")) {
+                        let validPeriodes = [...document.getElementById("filterPeriode").options].map(o => o.value);
+                        document.getElementById("filterPeriode").value = validPeriodes.includes(selPeriode) ? selPeriode : "ALL";
+                    }
+                    if (document.getElementById("filterType")) {
+                        let validTypes = [...document.getElementById("filterType").options].map(o => o.value);
+                        document.getElementById("filterType").value = validTypes.includes(selType) ? selType : "ALL";
+                    }
 
                     updateDashboard();
                     
@@ -370,10 +424,10 @@
             });
         }
 
-        function updateKPFilterOptions() {
+        function updateKPFilterOptions(preferredKP = null) {
             let selSBU = document.getElementById("filterSBU").value;
             let kpSelect = document.getElementById("filterKP");
-            let currentSelectedKP = kpSelect.value;
+            let currentSelectedKP = (preferredKP !== null) ? preferredKP : kpSelect.value;
 
             let relevantData = (selSBU === "ALL") ? rawData : rawData.filter(d => d.SBU === selSBU);
             let kps = [...new Set(relevantData.map(d => d.KP))].filter(Boolean).sort();
@@ -381,12 +435,31 @@
             kpSelect.innerHTML = `<option value="ALL">Semua KP</option>`;
             kps.forEach(kp => { kpSelect.innerHTML += `<option value="${kp}">${kp}</option>`; });
 
-            if(kps.includes(currentSelectedKP)) { kpSelect.value = currentSelectedKP; } 
+            if (kps.includes(currentSelectedKP)) { kpSelect.value = currentSelectedKP; } 
             else { kpSelect.value = "ALL"; }
         }
 
         function onSBUChange() {
+            let selSBU = document.getElementById("filterSBU").value;
+            if (selSBU === "ALL") {
+                document.getElementById("filterKP").value = "ALL";
+            }
             updateKPFilterOptions();
+            updateDashboard();
+        }
+
+        function onKPChange() {
+            let kpSelect = document.getElementById("filterKP");
+            let sbuSelect = document.getElementById("filterSBU");
+            let selKP = kpSelect.value;
+
+            if (selKP !== "ALL") {
+                let found = rawData.find(d => d.KP === selKP && d.SBU);
+                if (found && sbuSelect.value !== found.SBU) {
+                    sbuSelect.value = found.SBU;
+                    updateKPFilterOptions(selKP);
+                }
+            }
             updateDashboard();
         }
 
@@ -399,22 +472,28 @@
 
         function resetFilters() {
             document.getElementById("filterSBU").value = "ALL";
-            updateKPFilterOptions();
             document.getElementById("filterKP").value = "ALL";
+            updateKPFilterOptions("ALL");
             document.getElementById("filterPeriode").value = "ALL";
+            document.getElementById("filterType").value = "ALL";
             updateDashboard();
         }
 
-        function getProcessedDailyData(targetSBU, targetKP, targetPeriode) {
+        function getProcessedDailyData(targetSBU, targetKP, targetPeriode, targetType) {
             let baseFiltered = rawData.filter(d => {
                 let tgl = String(d.TanggalBayar || '');
-                return (targetSBU === "ALL" || d.SBU === targetSBU) && (targetKP === "ALL" || d.KP === targetKP) && (targetPeriode === "ALL" || tgl.startsWith(targetPeriode));
+                return (targetSBU === "ALL" || d.SBU === targetSBU)
+                    && (targetKP === "ALL" || d.KP === targetKP)
+                    && (targetPeriode === "ALL" || tgl.startsWith(targetPeriode))
+                    && (targetType === "ALL" || d.Type === targetType);
             });
 
             if (baseFiltered.length === 0) return { dailyTotals: {}, latestValues: { rev: 0, trx: 0 } };
 
             let allDates = [...new Set(baseFiltered.map(d => d.TanggalBayar))].filter(Boolean).sort();
-            let allTypes = [...new Set(rawData.map(d => d.Type))].filter(Boolean);
+            let allTypes = (targetType === "ALL")
+                ? [...new Set(rawData.map(d => d.Type))].filter(Boolean)
+                : [targetType];
             let allUnits = [...new Set(baseFiltered.map(d => `${d.SBU}|${d.KP}`))];
 
             let rawMap = {};
@@ -447,13 +526,15 @@
                 });
 
                 let dTargetRevAcc = 0, dTargetTrxAcc = 0, dTargetRevSA = 0, dTargetTrxSA = 0;
-                let recordsToday = baseFiltered.filter(d => d.TanggalBayar === date);
-                let uniqueSBUs = [...new Set(recordsToday.map(d => d.SBU))];
-                uniqueSBUs.forEach(sbu => {
-                    let sbuData = recordsToday.find(d => d.SBU === sbu);
-                    dTargetRevAcc += Number(sbuData.Target_Rev_Akumulasi) || 0; dTargetTrxAcc += Number(sbuData.Target_Trx_Akumulasi) || 0;
-                    dTargetRevSA += Number(sbuData.Target_Rev_Standalone) || 0; dTargetTrxSA += Number(sbuData.Target_Trx_Standalone) || 0;
-                });
+                if (targetType === "ALL") {
+                    let recordsToday = baseFiltered.filter(d => d.TanggalBayar === date);
+                    let uniqueSBUs = [...new Set(recordsToday.map(d => d.SBU))];
+                    uniqueSBUs.forEach(sbu => {
+                        let sbuData = recordsToday.find(d => d.SBU === sbu);
+                        dTargetRevAcc += Number(sbuData.Target_Rev_Akumulasi) || 0; dTargetTrxAcc += Number(sbuData.Target_Trx_Akumulasi) || 0;
+                        dTargetRevSA += Number(sbuData.Target_Rev_Standalone) || 0; dTargetTrxSA += Number(sbuData.Target_Trx_Standalone) || 0;
+                    });
+                }
 
                 dailyTotals[date] = { 
                     rev_acc: dayRevAcc, trx_acc: dayTrxAcc, rev_sa: dayRevSA, trx_sa: dayTrxSA, rev_rec: dayRevRec, trx_rec: dayTrxRec,
@@ -465,15 +546,19 @@
             return { dailyTotals, latestValues };
         }
 
-        function getSBUBreakdown(targetSBU, targetPeriode) {
+        function getSBUBreakdown(targetSBU, targetPeriode, targetType) {
             let baseFiltered = rawData.filter(d => {
                 let tgl = String(d.TanggalBayar || '');
-                return (targetSBU === "ALL" || d.SBU === targetSBU) && (targetPeriode === "ALL" || tgl.startsWith(targetPeriode));
+                return (targetSBU === "ALL" || d.SBU === targetSBU)
+                    && (targetPeriode === "ALL" || tgl.startsWith(targetPeriode))
+                    && (targetType === "ALL" || d.Type === targetType);
             });
 
             if (baseFiltered.length === 0) return {};
 
-            let isSBUSelected = (targetSBU !== "ALL"); let result = {};
+            let isSBUSelected = (targetSBU !== "ALL");
+            let showTgt = (targetType === "ALL") && (currentTab !== 'recurring');
+            let result = {};
             let units = [...new Set(baseFiltered.map(d => isSBUSelected ? d.KP : d.SBU))].filter(Boolean);
 
             units.forEach(u => {
@@ -486,18 +571,22 @@
                     let valRev = 0, valTrx = 0;
                     lastRecords.forEach(r => { valRev += Number(r.Revenue_Akumulasi) || 0; valTrx += Number(r.Transaksi_Akumulasi) || 0; });
                     finalVal = currentMetric === 'revenue' ? valRev : valTrx;
-                    finalTgt = currentMetric === 'revenue' ? (Number(lastRecords[0].Target_Rev_Akumulasi) || 0) : (Number(lastRecords[0].Target_Trx_Akumulasi) || 0);
+                    if (showTgt) {
+                        finalTgt = currentMetric === 'revenue' ? (Number(lastRecords[0].Target_Rev_Akumulasi) || 0) : (Number(lastRecords[0].Target_Trx_Akumulasi) || 0);
+                    }
                 } else if (currentTab === 'standalone') {
                     let valRev = 0, valTrx = 0;
                     unitData.forEach(d => { valRev += Number(d.Revenue_Standalone) || 0; valTrx += Number(d.Transaksi_Standalone) || 0; });
-                    let uniqueMonths = [...new Set(unitData.map(d => String(d.TanggalBayar).substring(0,7)))];
-                    let sumTgtRev = 0, sumTgtTrx = 0;
-                    uniqueMonths.forEach(m => {
-                        let firstRec = unitData.find(d => String(d.TanggalBayar).startsWith(m));
-                        sumTgtRev += Number(firstRec.Target_Rev_Standalone) || 0; sumTgtTrx += Number(firstRec.Target_Trx_Standalone) || 0;
-                    });
+                    if (showTgt) {
+                        let uniqueMonths = [...new Set(unitData.map(d => String(d.TanggalBayar).substring(0,7)))];
+                        let sumTgtRev = 0, sumTgtTrx = 0;
+                        uniqueMonths.forEach(m => {
+                            let firstRec = unitData.find(d => String(d.TanggalBayar).startsWith(m));
+                            sumTgtRev += Number(firstRec.Target_Rev_Standalone) || 0; sumTgtTrx += Number(firstRec.Target_Trx_Standalone) || 0;
+                        });
+                        finalTgt = currentMetric === 'revenue' ? sumTgtRev : sumTgtTrx;
+                    }
                     finalVal = currentMetric === 'revenue' ? valRev : valTrx;
-                    finalTgt = currentMetric === 'revenue' ? sumTgtRev : sumTgtTrx;
                 } else if (currentTab === 'recurring') {
                     let valRev = 0, valTrx = 0;
                     unitData.forEach(d => { valRev += Number(d.Revenue_Recurring) || 0; valTrx += Number(d.Transaksi_Recurring) || 0; });
@@ -517,13 +606,34 @@
             let selSBU = document.getElementById("filterSBU").value;
             let selKP = document.getElementById("filterKP").value;
             let selPeriode = document.getElementById("filterPeriode").value;
+            let selType = document.getElementById("filterType").value;
 
-            let showTargetLine = (selPeriode === "ALL") && (currentTab !== 'recurring');
+            let isAllType = (selType === "ALL");
+            let typeLabel = isAllType ? "" : formatTypeName(selType);
+            let showTarget = isAllType && (currentTab !== 'recurring');
+            let showTargetLine = showTarget && (selPeriode === "ALL");
+
+            // Update catatan status filter Type
+            let noteEl = document.getElementById("typeFilterNote");
+            let dotEl = document.getElementById("typeFilterDot");
+            let noteTextEl = document.getElementById("typeFilterNoteText");
+            if (isAllType) {
+                noteEl.className = "w-full md:w-auto inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-900/20 border border-blue-800/40 text-blue-300 text-xs transition-all duration-300";
+                dotEl.className = "w-2 h-2 rounded-full bg-blue-400 flex-shrink-0";
+                noteTextEl.innerText = (currentTab === 'recurring')
+                    ? "Menampilkan gabungan Recurring Telecollection, Retention, dan Winback."
+                    : "Menampilkan gabungan Telecollection, Retention, dan Winback beserta % target.";
+            } else {
+                noteEl.className = "w-full md:w-auto inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-900/20 border border-emerald-800/40 text-emerald-300 text-xs transition-all duration-300";
+                dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0";
+                noteTextEl.innerText = `Mode khusus ${typeLabel} — garis & persentase target disembunyikan.`;
+            }
 
             filteredData = rawData.filter(d => {
                 let tgl = String(d.TanggalBayar || '');
                 let matchPeriode = (selPeriode === "ALL" || tgl.startsWith(selPeriode));
-                return (selSBU === "ALL" || d.SBU === selSBU) && (selKP === "ALL" || d.KP === selKP) && matchPeriode;
+                let matchType = isAllType || (d.Type === selType);
+                return (selSBU === "ALL" || d.SBU === selSBU) && (selKP === "ALL" || d.KP === selKP) && matchPeriode && matchType;
             });
 
             const emptyState = document.getElementById("emptyStateWarning");
@@ -531,7 +641,7 @@
             else emptyState.classList.add('hidden');
 
             let totalFollowup = filteredData.length;
-            let processed = getProcessedDailyData(selSBU, selKP, selPeriode);
+            let processed = getProcessedDailyData(selSBU, selKP, selPeriode, selType);
             
             let totalRev = 0; let totalTrx = 0;
             
@@ -545,11 +655,11 @@
                 totalTrx = filteredData.reduce((sum, d) => sum + (Number(d.Transaksi_Recurring) || 0), 0);
             }
 
-            if (currentTab !== 'recurring') {
+            if (showTarget) {
                 let grandTgtRev = 0, grandTgtTrx = 0;
                 let tData = rawData.filter(d => (selSBU === "ALL" || d.SBU === selSBU));
                 
-                let uniqueSBUs = [...new Set(tData.map(d=>d.SBU))];
+                let uniqueSBUs = [...new Set(tData.map(d => d.SBU))];
                 uniqueSBUs.forEach(sbu => {
                     let sbuRecords = tData.filter(d => d.SBU === sbu);
                     if (currentTab === 'akumulasi') {
@@ -590,10 +700,11 @@
                 document.getElementById("targetTrxBadge").classList.add('hidden');
             }
 
+            let typeSuffixLabel = isAllType ? "" : ` (${typeLabel})`;
             let labelRev = "Total Revenue"; let labelTrx = "Total Transaksi";
-            if (currentTab === 'akumulasi') { labelRev += " Akumulasi"; labelTrx += " Akumulasi"; }
-            else if (currentTab === 'standalone') { labelRev += " Standalone"; labelTrx += " Standalone"; }
-            else if (currentTab === 'recurring') { labelRev += " Recurring"; labelTrx += " Recurring"; }
+            if (currentTab === 'akumulasi') { labelRev += ` Akumulasi${typeSuffixLabel}`; labelTrx += ` Akumulasi${typeSuffixLabel}`; }
+            else if (currentTab === 'standalone') { labelRev += ` Standalone${typeSuffixLabel}`; labelTrx += ` Standalone${typeSuffixLabel}`; }
+            else if (currentTab === 'recurring') { labelRev += ` Recurring${typeSuffixLabel}`; labelTrx += ` Recurring${typeSuffixLabel}`; }
             
             document.getElementById("labelMetricRev").innerText = labelRev;
             document.getElementById("labelMetricTrx").innerText = labelTrx;
@@ -603,15 +714,35 @@
             animateValue("metricRevAcc", 0, totalRev, duration, (val) => formatRupiah(val));
             animateValue("metricTrx", 0, totalTrx, duration, (val) => val.toLocaleString('id-ID'));
 
-            let modeLabel = document.getElementById("chartModeLabel");
-            if(selPeriode === "ALL") { modeLabel.innerText = "Mode: Bulanan (Aggregasi per Bulan)"; } 
-            else { modeLabel.innerText = `Mode: Harian (${formatNamaBulan(selPeriode)})`; }
+            let modeText = (selPeriode === "ALL") ? "Mode: Bulanan (Aggregasi per Bulan)" : `Mode: Harian (${formatNamaBulan(selPeriode)})`;
+            document.getElementById("chartModeLabel").innerText = modeText;
+            document.getElementById("chartModeLabelSA").innerText = modeText;
+            document.getElementById("chartModeLabelRec").innerText = modeText;
 
+            let titleTypeSuffix = isAllType ? "" : ` — ${typeLabel}`;
             let addPctTextLine = showTargetLine ? " & % Pencapaian" : "";
-            document.getElementById("titleChartAcc").innerText = "📈 Trajektori Pertumbuhan Kumulatif" + addPctTextLine;
-            document.getElementById("titleChartSA").innerText = "📈 Tren Stand-Alone" + addPctTextLine;
+            document.getElementById("titleChartAcc").innerText = "📈 Trajektori Pertumbuhan Kumulatif" + addPctTextLine + titleTypeSuffix;
+            document.getElementById("titleChartSA").innerText = "📈 Tren Stand-Alone" + addPctTextLine + titleTypeSuffix;
+            document.getElementById("titleChartRec").innerText = (selPeriode === "ALL" ? "📈 Tren Bulanan Recurring" : "📈 Tren Harian Recurring") + titleTypeSuffix;
 
-            renderCharts(selPeriode, processed.dailyTotals, showTargetLine);
+            let isRegionView = (selSBU !== "ALL");
+            let regionShort = isRegionView ? getSBUName(selSBU) : "";
+            let barTypeText = isAllType ? "" : ` ${typeLabel}`;
+            document.getElementById("titleChartSBUAcc").innerText = isRegionView
+                ? `Kontribusi Akumulasi${barTypeText} per KP (Region ${regionShort})`
+                : `Kontribusi Akumulasi${barTypeText} per SBU`;
+            document.getElementById("titleChartSBU").innerText = isRegionView
+                ? `Kontribusi Standalone${barTypeText} per KP (Region ${regionShort})`
+                : `Kontribusi Standalone${barTypeText} per SBU`;
+            document.getElementById("titleChartSBURec").innerText = isRegionView
+                ? `Kontribusi Recurring${barTypeText} per KP (Region ${regionShort})`
+                : `Kontribusi Recurring${barTypeText} per SBU`;
+
+            document.getElementById("badgeChartSBUAcc").innerText = isAllType ? "Akumulasi" : `Akumulasi • ${typeLabel}`;
+            document.getElementById("badgeChartSBU").innerText = isAllType ? "Standalone" : `Standalone • ${typeLabel}`;
+            document.getElementById("badgeChartSBURec").innerText = isAllType ? "Recurring" : `Recurring • ${typeLabel}`;
+
+            renderCharts(selPeriode, processed.dailyTotals, showTargetLine, showTarget, selType);
         }
 
         function formatRupiah(angka) {
@@ -633,9 +764,17 @@
         // ==========================================
         // Rendering Chart Utama
         // ==========================================
-        function renderCharts(selPeriode, dailyTotals, showTargetLine) {
+        function renderCharts(selPeriode, dailyTotals, showTargetLine, showTarget, selType) {
             let selSBU = document.getElementById("filterSBU").value;
+            let selKP = document.getElementById("filterKP").value;
+            let effectiveSBU = selSBU;
+            if (effectiveSBU === "ALL" && selKP !== "ALL") {
+                let found = rawData.find(d => d.KP === selKP && d.SBU);
+                if (found) effectiveSBU = found.SBU;
+            }
             let isRev = (currentMetric === 'revenue');
+            let isAllType = (selType === "ALL");
+            let typeLabel = isAllType ? "" : ` (${formatTypeName(selType)})`;
 
             let keys = Object.keys(dailyTotals).sort();
             let labelsFormatted = []; let chartVals = []; let chartPcts = []; 
@@ -648,8 +787,9 @@
                     
                     let d = dailyTotals[dateStr];
                     if (currentTab === 'akumulasi') {
-                        if( (isRev ? d.rev_acc : d.trx_acc) > monthlyData[mStr].val ) {
-                            monthlyData[mStr].val = isRev ? d.rev_acc : d.trx_acc;
+                        let curVal = isRev ? d.rev_acc : d.trx_acc;
+                        if (curVal >= monthlyData[mStr].val) {
+                            monthlyData[mStr].val = curVal;
                             monthlyData[mStr].tgt = isRev ? d.tgt_rev_acc : d.tgt_trx_acc;
                         }
                     } else if (currentTab === 'standalone') {
@@ -685,17 +825,27 @@
             let bgAreaColor = isRev ? 'rgba(16, 185, 129, 0.12)' : 'rgba(168, 85, 247, 0.12)';
             
             let lineLabel = "";
-            if (currentTab === 'akumulasi') lineLabel = isRev ? 'Akumulasi Revenue' : 'Akumulasi Transaksi';
-            else if (currentTab === 'standalone') lineLabel = isRev ? 'Revenue Standalone' : 'Transaksi Standalone';
-            else if (currentTab === 'recurring') lineLabel = isRev ? 'Revenue Recurring' : 'Transaksi Recurring';
+            if (currentTab === 'akumulasi') lineLabel = (isRev ? 'Akumulasi Revenue' : 'Akumulasi Transaksi') + typeLabel;
+            else if (currentTab === 'standalone') lineLabel = (isRev ? 'Revenue Standalone' : 'Transaksi Standalone') + typeLabel;
+            else if (currentTab === 'recurring') lineLabel = (isRev ? 'Revenue Recurring' : 'Transaksi Recurring') + typeLabel;
+
+            // Tampilkan label nilai bulanan di atas titik saat memilih 1 type spesifik
+            let showLineLabels = (!isAllType) && (selPeriode === "ALL");
+            let maxLineVal = chartVals.length ? Math.max(...chartVals) : 0;
 
             let datasets = [{
                 label: lineLabel, data: chartVals, borderColor: mainColor, backgroundColor: bgAreaColor,
                 borderWidth: 3, fill: true, tension: 0.25, yAxisID: 'y1', pointBackgroundColor: isRev ? '#6ee7b7' : '#c084fc',
-                pointRadius: 5, datalabels: { display: false }
+                pointRadius: 5,
+                datalabels: showLineLabels ? {
+                    align: 'top', anchor: 'end', offset: 4,
+                    color: isRev ? '#6ee7b7' : '#d8b4fe',
+                    font: { weight: 'bold', size: 10 },
+                    formatter: (val) => val > 0 ? formatShortValue(val) : ''
+                } : { display: false }
             }];
 
-            if(showTargetLine) {
+            if (showTargetLine) {
                 datasets.push({
                     label: '% Pencapaian Target', data: chartPcts, borderColor: '#3b82f6', backgroundColor: 'transparent',
                     borderWidth: 2, tension: 0.25, yAxisID: 'y2', borderDash: [5, 5], pointBackgroundColor: '#2563eb', pointRadius: 4,
@@ -725,7 +875,11 @@
                 }, 
                 scales: { 
                     x: { ticks: { color: '#8b949e' } }, 
-                    y1: { type: 'linear', position: 'left', ticks: { color: '#8b949e', callback: (v) => formatShortValue(v) } },
+                    y1: {
+                        type: 'linear', position: 'left',
+                        ticks: { color: '#8b949e', callback: (v) => formatShortValue(v) },
+                        ...(showLineLabels && maxLineVal > 0 ? { suggestedMax: maxLineVal * 1.15 } : {})
+                    },
                     y2: { type: 'linear', position: 'right', display: showTargetLine, grid: { drawOnChartArea: false }, ticks: { color: '#60a5fa', callback: (v) => v + '%' } }
                 } 
             };
@@ -741,7 +895,7 @@
                 chartRec = new Chart(document.getElementById('chartRecurring').getContext('2d'), { type: 'line', data: { labels: labelsFormatted, datasets: datasets }, options: dualAxisOptions });
             }
 
-            let sbuBreakdown = getSBUBreakdown(selSBU, selPeriode);
+            let sbuBreakdown = getSBUBreakdown(effectiveSBU, selPeriode, selType);
             let sortedItems = Object.keys(sbuBreakdown)
                 .map(k => ({ key: k, val: sbuBreakdown[k].val, tgt: sbuBreakdown[k].tgt, full: sbuBreakdown[k].full }))
                 .sort((a, b) => a.val - b.val); 
@@ -749,11 +903,20 @@
             let barLabels = sortedItems.map(i => i.key);
             let barValues = sortedItems.map(i => i.val);
 
-            let barGradColors = sortedItems.map((_, index) => {
+            let barGradColors = sortedItems.map((item, index) => {
                 let ratio = sortedItems.length > 1 ? index / (sortedItems.length - 1) : 1;
                 let alpha = 0.35 + (ratio * 0.65);
+                if (selKP !== "ALL") {
+                    alpha = (item.full === selKP) ? 1 : Math.max(0.30, alpha * 0.6);
+                }
                 return isRev ? `rgba(16, 185, 129, ${alpha.toFixed(2)})` : `rgba(168, 85, 247, ${alpha.toFixed(2)})`;
             });
+            let barBorderColors = sortedItems.map(item =>
+                (selKP !== "ALL" && item.full === selKP) ? '#facc15' : 'transparent'
+            );
+            let barBorderWidths = sortedItems.map(item =>
+                (selKP !== "ALL" && item.full === selKP) ? 2 : 0
+            );
 
             let barOptions = { 
                 responsive: true, maintainAspectRatio: false, animation: { duration: 1000, easing: 'easeOutQuart' },
@@ -764,11 +927,11 @@
                         callbacks: {
                             title: function(context) {
                                 let item = sortedItems[context[0].dataIndex];
-                                return (selSBU !== "ALL") ? item.full : `${item.key} (${item.full})`;
+                                return (effectiveSBU !== "ALL") ? item.full : `${item.key} (${item.full})`;
                             },
                             label: function(context) {
-                                let val = context.raw; let item = sortedItems[context.dataIndex]; let t = item.tgt;
-                                let pctStr = (t > 0 && currentTab !== 'recurring') ? ` (${((val/t)*100).toFixed(1)}%)` : '';
+                                let val = context.raw; let item = sortedItems[context[0].dataIndex]; let t = item.tgt;
+                                let pctStr = (t > 0 && showTarget) ? ` (${((val/t)*100).toFixed(1)}%)` : '';
                                 return isRev ? ` Revenue: ${formatRupiah(val)}${pctStr}` : ` Transaksi: ${val.toLocaleString('id-ID')}${pctStr}`;
                             }
                         }
@@ -777,7 +940,7 @@
                         align: 'top', anchor: 'end', color: '#fafafa', font: { weight: 'bold', size: 10 },
                         formatter: (val, ctx) => {
                             let str = formatShortValue(val);
-                            if (currentTab !== 'recurring') {
+                            if (showTarget) {
                                 let t = sortedItems[ctx.dataIndex].tgt;
                                 if (t > 0) { let pct = ((val/t)*100).toFixed(1); str += `\n(${pct}%)`; }
                             }
@@ -787,19 +950,27 @@
                 }, 
                 scales: { 
                     x: { ticks: { color: '#8b949e' } }, 
-                    y: { ticks: { color: '#8b949e', callback: (v) => formatShortValue(v) }, suggestedMax: Math.max(...barValues) * 1.15 } 
+                    y: { ticks: { color: '#8b949e', callback: (v) => formatShortValue(v) }, suggestedMax: barValues.length ? Math.max(...barValues) * 1.15 : 0 } 
                 } 
             };
 
+            let barDataset = [{
+                data: barValues,
+                backgroundColor: barGradColors,
+                borderColor: barBorderColors,
+                borderWidth: barBorderWidths,
+                borderRadius: 4
+            }];
+
             if (currentTab === 'akumulasi') {
                 if(chartSBUAcc) chartSBUAcc.destroy();
-                chartSBUAcc = new Chart(document.getElementById('chartSBUAcc').getContext('2d'), { type: 'bar', data: { labels: barLabels, datasets: [{ data: barValues, backgroundColor: barGradColors, borderRadius: 4 }] }, options: barOptions });
+                chartSBUAcc = new Chart(document.getElementById('chartSBUAcc').getContext('2d'), { type: 'bar', data: { labels: barLabels, datasets: barDataset }, options: barOptions });
             } else if (currentTab === 'standalone') {
                 if(chartSBU) chartSBU.destroy();
-                chartSBU = new Chart(document.getElementById('chartSBU').getContext('2d'), { type: 'bar', data: { labels: barLabels, datasets: [{ data: barValues, backgroundColor: barGradColors, borderRadius: 4 }] }, options: barOptions });
+                chartSBU = new Chart(document.getElementById('chartSBU').getContext('2d'), { type: 'bar', data: { labels: barLabels, datasets: barDataset }, options: barOptions });
             } else if (currentTab === 'recurring') {
                 if(chartSBURec) chartSBURec.destroy();
-                chartSBURec = new Chart(document.getElementById('chartSBURec').getContext('2d'), { type: 'bar', data: { labels: barLabels, datasets: [{ data: barValues, backgroundColor: barGradColors, borderRadius: 4 }] }, options: barOptions });
+                chartSBURec = new Chart(document.getElementById('chartSBURec').getContext('2d'), { type: 'bar', data: { labels: barLabels, datasets: barDataset }, options: barOptions });
             }
         }
     </script>
